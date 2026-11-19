@@ -13,6 +13,11 @@ else
   exit 1
 fi
 
+# Preserve the filesystem root when normalizing a trailing slash.
+while [[ "${DEST_DIR}" != "/" && "${DEST_DIR}" == */ ]]; do
+  DEST_DIR="${DEST_DIR%/}"
+done
+
 declare SRC_DIR
 SRC_DIR=$(cd "$(dirname "${0}")" && pwd)
 
@@ -313,7 +318,10 @@ while [[ $# -gt 0 ]]; do
     colors=("${COLOR_VARIANTS[@]}")
   elif [[ "${1}" = "-d" ]]; then
     option_value "$@"
-    DEST_DIR="${2%/}"
+    DEST_DIR="${2}"
+    while [[ "${DEST_DIR}" != "/" && "${DEST_DIR}" == */ ]]; do
+      DEST_DIR="${DEST_DIR%/}"
+    done
     shift
   elif [[ "${1}" = "-n" ]]; then
     option_value "$@"
